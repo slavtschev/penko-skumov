@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection } from 'astro:content';
+import { getFrames, getSeries } from '../../lib/content';
 import Frame from '../../components/Frame.astro';
 import Page from '../../layouts/Page.astro';
 import Speculate from '../../components/Speculate.astro';
@@ -13,8 +13,8 @@ import { firstSentence } from '../../lib/site';
    series, three each for a portrait one. The last cell is the way on. */
 
 export const getStaticPaths = (async () => {
-  const series = (await getCollection('series')).sort((a, b) => a.data.order - b.data.order);
-  const frames = await getCollection('frames');
+  const series = await getSeries();
+  const frames = await getFrames();
   const withFrames = series.filter((s) => frames.some((f) => f.data.series === s.data.slug));
 
   return withFrames.map((entry, i) => ({

@@ -1,5 +1,5 @@
 ---
-import { getEntry } from 'astro:content';
+import { getAbout, getHome } from '../lib/content';
 import Frame from '../components/Frame.astro';
 import Page from '../layouts/Page.astro';
 import { capGapAfterBaseline, capTop, descent, inkLeft } from '../lib/ink';
@@ -11,9 +11,9 @@ import { firstSentence } from '../lib/site';
    margin and a list of year-and-entry rows on the axis.
    D5-Phone-About: one column in the same order, labels above lists. */
 
-const aboutEntry = await getEntry('about', 'about');
+const aboutEntry = await getAbout();
 const about = aboutEntry!.data;
-const homeEntry = await getEntry('home', 'home');
+const homeEntry = await getHome();
 const quotation = homeEntry!.data.quotation;
 
 const TITLE = 'About';

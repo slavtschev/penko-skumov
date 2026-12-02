@@ -10,8 +10,19 @@
  *
  * 301, because these moves are permanent.
  */
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+
+import { createClient } from '@sanity/client';
+
+/* The same dataset the pages are built from, read the same way: a series'
+   `legacyPage` is content, so the redirect list cannot drift from it. */
+const client = createClient({
+  projectId: process.env.PUBLIC_SANITY_PROJECT_ID ?? 'xyyvo3kw',
+  dataset: process.env.PUBLIC_SANITY_DATASET ?? 'production',
+  apiVersion: '2026-03-01',
+  useCdn: false,
+});
 
 const FIXED = [
   ['/index.html', '/'],
@@ -23,16 +34,17 @@ const FIXED = [
   ['/contact.html', '/contact/'],
 ];
 
-export async function writeRedirects(distDir, seriesDir, log = console) {
+export async function writeRedirects(distDir, log = console) {
   const lines = [];
   const add = (from, to) => lines.push(`${from.padEnd(34)} ${to.padEnd(40)} 301`);
 
   for (const [from, to] of FIXED) add(from, to);
 
-  const files = (await readdir(seriesDir)).filter((f) => f.endsWith('.json')).sort();
+  const rows = await client.fetch(
+    `*[_type == "series" && defined(legacyPage)] | order(order asc) {"slug": slug.current, legacyPage}`,
+  );
   let series = 0;
-  for (const file of files) {
-    const data = JSON.parse(await readFile(join(seriesDir, file), 'utf8'));
+  for (const data of rows) {
     if (!data.legacyPage) continue; // Film Archive never had a page
     add(`/${data.legacyPage}`, `/projects/${data.slug}/`);
     series++;
@@ -58,7 +70,7 @@ export const redirects = () => ({
   name: 'write-redirects',
   hooks: {
     'astro:build:done': async ({ dir, logger }) => {
-      await writeRedirects(dir.pathname, new URL('../src/content/series/', import.meta.url).pathname, logger);
+      await writeRedirects(dir.pathname, logger);
     },
   },
 });

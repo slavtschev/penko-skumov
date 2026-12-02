@@ -1,5 +1,5 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getFrames, getSeries } from '../lib/content';
 import Frame from '../components/Frame.astro';
 import Page from '../layouts/Page.astro';
 import { boxTopForCap, inkLeft, inkRight } from '../lib/ink';
@@ -13,8 +13,8 @@ import { boxTopForCap, inkLeft, inkRight } from '../lib/ink';
    layout and its small grey captions. Display and Label do not apply
    here. */
 
-const series = (await getCollection('series')).sort((a, b) => a.data.order - b.data.order);
-const frames = await getCollection('frames');
+const series = await getSeries();
+const frames = await getFrames();
 
 const withCover = series.map((entry) => {
   const cover = entry.data.cover ? frames.find((f) => f.id === entry.data.cover) : undefined;

@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection } from 'astro:content';
+import { getFrames, getSeries } from '../../../lib/content';
 import Frame from '../../../components/Frame.astro';
 import Page from '../../../layouts/Page.astro';
 import Speculate from '../../../components/Speculate.astro';
@@ -11,8 +11,8 @@ import { baseline, inkLeft, inkRight } from '../../../lib/ink';
    bottom row. A URL per frame, so Back closes. */
 
 export const getStaticPaths = (async () => {
-  const series = await getCollection('series');
-  const frames = await getCollection('frames');
+  const series = await getSeries();
+  const frames = await getFrames();
 
   return series.flatMap((entry) => {
     const own = frames

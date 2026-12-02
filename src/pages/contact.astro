@@ -1,5 +1,5 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getContact, getFrames, getSeries } from '../lib/content';
 import Frame from '../components/Frame.astro';
 import Page from '../layouts/Page.astro';
 import { inkLeft } from '../lib/ink';
@@ -8,24 +8,27 @@ import { inkLeft } from '../lib/ink';
    sentence and rows in 9-12. The slideshow through the eight prints is
    step 7; this shows the first print, still. */
 
-const contactEntry = await getEntry('contact', 'contact');
+const contactEntry = await getContact();
 const contact = contactEntry!.data;
-const seriesEntries = await getCollection('series');
-const frames = await getCollection('frames');
+const seriesEntries = await getSeries();
+const frames = await getFrames();
 
-const seriesOf = (slug: string) => seriesEntries.find((s) => s.data.slug === slug);
-
+/* A print names its own photograph. It used to name a series and take
+   that series' cover, which showed the same picture for all four of the
+   Vertical Summer prints the wall is meant to carry. */
 const prints = contact.prints.map((print, i) => {
-  const series = seriesOf(print.series);
-  const cover = series?.data.cover ? frames.find((f) => f.id === series.data.cover) : undefined;
+  const frame = frames.find((f) => f.id === print.frame)?.data;
+  const series = frame ? seriesEntries.find((s) => s.data.slug === frame.series) : undefined;
   return {
     ...print,
     n: i + 1,
-    title: series?.data.title ?? print.series,
-    href: `/projects/${print.series}/`,
-    caption: [series?.data.place, series?.data.years].filter(Boolean).join(', '),
-    frame: cover?.data,
-    portrait: cover ? cover.data.width < cover.data.height : false,
+    title: series?.data.title ?? '',
+    href: series ? `/projects/${series.data.slug}/` : '/projects/',
+    caption: [frame?.place ?? series?.data.place, frame?.year ?? series?.data.years]
+      .filter(Boolean)
+      .join(', '),
+    frame,
+    portrait: frame ? frame.width < frame.height : false,
   };
 });
 

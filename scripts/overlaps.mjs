@@ -14,7 +14,7 @@
  *   CHROMIUM=/path/to/chrome npm run overlaps
  */
 import { chromium } from 'playwright';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { launchOptions, serveDist } from './serve-dist.mjs';
 
 const PORT = 4402;
@@ -23,10 +23,11 @@ const DIST = new URL('../dist/', import.meta.url).pathname;
 /* Every series, so a long statement or a wide title is caught wherever it
    is, plus one viewer of each orientation. */
 const seriesPaths = async () => {
-  const entries = await readdir(new URL('../src/content/series/', import.meta.url));
-  return entries
-    .filter((f) => f.endsWith('.md') || f.endsWith('.yaml') || f.endsWith('.json'))
-    .map((f) => `/projects/${f.replace(/\.(md|yaml|json)$/, '')}/`);
+  /* whatever the build actually emitted, so this needs no network */
+  const entries = await readdir(new URL('../dist/projects/', import.meta.url), {
+    withFileTypes: true,
+  });
+  return entries.filter((e) => e.isDirectory()).map((e) => `/projects/${e.name}/`);
 };
 
 const PAGES = [

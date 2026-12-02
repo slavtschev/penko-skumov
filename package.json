@@ -15,6 +15,7 @@
     "source:images": "node scripts/fetch-source.mjs --images"
   },
   "dependencies": {
+    "@sanity/client": "^8.17.0",
     "astro": "7.4.7"
   },
   "private": true,

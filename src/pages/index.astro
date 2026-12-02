@@ -1,5 +1,5 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getFrames, getHome, getSeries } from '../lib/content';
 import Frame from '../components/Frame.astro';
 import Page from '../layouts/Page.astro';
 import { inkLeft, inkRight } from '../lib/ink';
@@ -8,9 +8,9 @@ import { inkLeft, inkRight } from '../lib/ink';
    margin and standing on one line. The caption and the controls sit
    below that line. Nothing scrolls; no footer. */
 
-const home = (await getEntry('home', 'home'))!.data;
-const seriesEntries = await getCollection('series');
-const frames = await getCollection('frames');
+const home = (await getHome()).data;
+const seriesEntries = await getSeries();
+const frames = await getFrames();
 
 const seriesOf = (slug: string | null) =>
   slug ? seriesEntries.find((s) => s.data.slug === slug)?.data : undefined;
