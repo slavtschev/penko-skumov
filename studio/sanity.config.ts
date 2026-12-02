@@ -3,9 +3,11 @@ import {HomeIcon} from '@sanity/icons/Home'
 import {UserIcon} from '@sanity/icons/User'
 import {visionTool} from '@sanity/vision'
 import {defineConfig, defineSingleton} from 'sanity'
+import {presentationTool} from 'sanity/presentation'
 import {structureTool} from 'sanity/structure'
 
 import {schemaTypes} from './src/schemaTypes'
+import {resolve} from './src/presentation/resolve'
 import {structure} from './src/structure'
 
 export default defineConfig({
@@ -15,7 +17,20 @@ export default defineConfig({
   projectId: 'xyyvo3kw',
   dataset: 'production',
 
-  plugins: [structureTool({structure}), visionTool()],
+  plugins: [
+    structureTool({structure}),
+    /* The site in an iframe beside the content, with click-to-edit.
+       The preview URL is the site's own address: localhost while both
+       are running here, the deployed one in a deployed Studio. */
+    presentationTool({
+      resolve,
+      previewUrl: {
+        initial: process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:4321',
+        previewMode: {enable: '/api/draft-mode/enable'},
+      },
+    }),
+    visionTool(),
+  ],
 
   schema: {types: schemaTypes},
 
