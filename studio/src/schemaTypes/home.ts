@@ -1,4 +1,5 @@
 import {HomeIcon} from '@sanity/icons/Home'
+import {ImageIcon} from '@sanity/icons/Image'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 /**
@@ -36,27 +37,60 @@ export const home = defineType({
           name: 'photographSlide',
           title: 'Photograph',
           type: 'object',
-          icon: HomeIcon,
+          icon: ImageIcon,
+          description:
+            'Either a photograph from a series, or one that lives only here -- seven of the thirteen do.',
           fields: [
             defineField({
-              name: 'frame',
-              type: 'reference',
-              to: [{type: 'frame'}],
+              name: 'caption',
+              description: 'What is set under it: "Sunny Beach, Bulgaria, 2020".',
+              type: 'string',
               validation: (rule) => rule.required(),
             }),
+            defineField({
+              name: 'frame',
+              description: 'The photograph, where it belongs to a series.',
+              type: 'reference',
+              to: [{type: 'frame'}],
+            }),
+            defineField({
+              name: 'image',
+              description: 'The photograph, where it belongs to no series and lives only on the Home.',
+              type: 'image',
+              options: {hotspot: false},
+            }),
+            defineField({
+              name: 'legacyFile',
+              title: 'Legacy file name',
+              description: 'What it is called on the old site. The bridge until the original is uploaded.',
+              type: 'string',
+              readOnly: true,
+              hidden: ({value}) => value === undefined,
+            }),
+            defineField({
+              name: 'series',
+              description: 'The series link set beside the caption, where there is one.',
+              type: 'reference',
+              to: [{type: 'series'}],
+            }),
           ],
+          validation: (rule) =>
+            rule.custom((slide?: {frame?: unknown; image?: unknown; legacyFile?: unknown}) =>
+              slide?.frame || slide?.image || slide?.legacyFile
+                ? true
+                : 'Name a photograph: either one from a series, or upload one.',
+            ),
           preview: {
             select: {
-              media: 'frame.image',
-              place: 'frame.place',
-              year: 'frame.year',
-              series: 'frame.series.title',
-              order: 'frame.order',
+              caption: 'caption',
+              media: 'image',
+              frameMedia: 'frame.image',
+              series: 'series.title',
             },
-            prepare: ({media, place, year, series, order}) => ({
-              media,
-              title: [place, year].filter(Boolean).join(', ') || `${series} ${order}`,
+            prepare: ({caption, media, frameMedia, series}) => ({
+              title: caption,
               subtitle: series,
+              media: media ?? frameMedia,
             }),
           },
         }),

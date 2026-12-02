@@ -25,6 +25,15 @@ export const about = defineType({
       options: {hotspot: false},
     }),
     defineField({
+      name: 'portraitLegacyFile',
+      group: 'top',
+      title: 'Portrait, legacy file name',
+      description: 'What it is called on the old site. The bridge until the original is uploaded above.',
+      type: 'string',
+      readOnly: true,
+      hidden: ({value}) => value === undefined,
+    }),
+    defineField({
       name: 'portraitCredit',
       group: 'top',
       title: 'Portrait credit',
