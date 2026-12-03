@@ -14,3 +14,19 @@
 [build.environment]
   # Astro 7 and sharp
   NODE_VERSION = "22"
+
+  # Netlify scans the build output for the value of every environment
+  # variable it holds, and fails the build if it finds one. On the
+  # preview deployment SANITY_API_READ_TOKEN is read at request time,
+  # inside the function, through process.env -- it is never written to
+  # a built file. (Checked: a build with a marked token value puts zero
+  # copies of it in dist/ or .netlify/.) What the scanner finds is the
+  # variable's NAME in src/lib/preview.ts and src/preview/enable.ts,
+  # which is not a secret.
+  #
+  # It lives here rather than in the Netlify UI because the UI reads any
+  # value containing the word TOKEN as sensitive -- including this one,
+  # whose value is literally "SANITY_API_READ_TOKEN" -- and then scans
+  # for THAT, which fails the build in the same way. Production holds no
+  # token at all, so this is a no-op there.
+  SECRETS_SCAN_OMIT_KEYS = "SANITY_API_READ_TOKEN"
