@@ -68,7 +68,9 @@ if (!src) {
     <Picture
       src={src}
       formats={['avif', 'webp']}
-      fallbackFormat="jpeg"
+      fallbackFormat="jpg"{/* jpg, not jpeg: sharp takes either, Netlify's
+         Image CDN -- which the preview deployment uses -- takes only jpg,
+         and rejecting it there throws mid-render */}
       widths={widthsFor(src.width)}
       sizes={sizesFor(span, spans)}
       alt={alt ?? ''}
