@@ -1,5 +1,6 @@
 ---
 import { getFrames, getSeries } from '../lib/content';
+import { draftOptions } from '../lib/preview';
 import Frame from '../components/Frame.astro';
 import Page from '../layouts/Page.astro';
 import { boxTopForCap, inkLeft, inkRight } from '../lib/ink';
@@ -13,8 +14,9 @@ import { boxTopForCap, inkLeft, inkRight } from '../lib/ink';
    layout and its small grey captions. Display and Label do not apply
    here. */
 
-const series = await getSeries();
-const frames = await getFrames();
+const draft = draftOptions(Astro.cookies);
+const series = await getSeries(draft);
+const frames = await getFrames(draft);
 
 const withCover = series.map((entry) => {
   const cover = entry.data.cover ? frames.find((f) => f.id === entry.data.cover) : undefined;

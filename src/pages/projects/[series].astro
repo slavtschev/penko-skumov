@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getFrames, getSeries } from '../../lib/content';
+import { seriesIndex, seriesProps } from '../../lib/pages';
+import { draftOptions } from '../../lib/preview';
 import Frame from '../../components/Frame.astro';
 import Page from '../../layouts/Page.astro';
 import Speculate from '../../components/Speculate.astro';
@@ -13,25 +14,27 @@ import { firstSentence } from '../../lib/site';
    series, three each for a portrait one. The last cell is the way on. */
 
 export const getStaticPaths = (async () => {
-  const series = await getSeries();
-  const frames = await getFrames();
-  const withFrames = series.filter((s) => frames.some((f) => f.data.series === s.data.slug));
+  const { withFrames } = await seriesIndex();
 
-  return withFrames.map((entry, i) => ({
-    params: { series: entry.data.slug },
-    props: {
-      series: entry.data,
-      frames: frames
-        .filter((f) => f.data.series === entry.data.slug)
-        .sort((a, b) => a.data.order - b.data.order)
-        .map((f) => f.data),
-      /* the way on: the next series that has frames, wrapping round */
-      next: withFrames[(i + 1) % withFrames.length].data,
-    },
-  }));
+  return Promise.all(
+    withFrames.map(async (entry) => ({
+      params: { series: entry.data.slug },
+      props: (await seriesProps(entry.data.slug))!,
+    })),
+  );
 }) satisfies GetStaticPaths;
 
-const { series, frames, next } = Astro.props;
+/* Static: the props come from getStaticPaths above. On the preview
+   deployment nothing is prerendered, so there are none -- the page has
+   only its URL, and reads the series itself, in draft. */
+const props =
+  Astro.props.series
+    ? Astro.props
+    : await seriesProps(Astro.params.series!, draftOptions(Astro.cookies));
+
+if (!props) return new Response(null, { status: 404 });
+
+const { series, frames, next } = props;
 
 /* A portrait series takes three columns a frame, a landscape one four. */
 const portrait = frames[0].width < frames[0].height;

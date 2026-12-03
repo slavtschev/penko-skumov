@@ -6,6 +6,7 @@ import { gridTokens } from '../lib/grid';
 import { inkTokens } from '../lib/ink';
 import type { NavKey } from '../lib/nav';
 import { SITE_NAME, absolute, indexable } from '../lib/site';
+import { stegaClean } from '@sanity/client/stega';
 
 interface Props {
   /** The <title>; "Penko Skumov" is appended on every page but the Home. */
@@ -24,7 +25,15 @@ interface Props {
 }
 
 const { title, current, footer = true, header = true, description } = Astro.props;
-const documentTitle = footer ? `${title} \u2014 Penko Skumov` : title;
+
+/* Nothing in <head> may carry Content Source Map encoding: the invisible
+   characters would end up in the title a search engine prints and in the
+   canonical URL. Stripped here, once, for every page. */
+const documentTitle = footer
+  ? `${stegaClean(title)} \u2014 Penko Skumov`
+  : stegaClean(title);
+const metaDescription = description ? stegaClean(description) : undefined;
+
 
 const canonical = absolute(Astro.url.pathname);
 const share = absolute('/og.jpg');
@@ -36,7 +45,7 @@ const share = absolute('/og.jpg');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{documentTitle}</title>
-    {description && <meta name="description" content={description} />}
+    {metaDescription && <meta name="description" content={metaDescription} />}
     <link rel="canonical" href={canonical} />
 
     {/* Indexing is opt-in: a test deploy must not compete with the real
@@ -46,7 +55,7 @@ const share = absolute('/og.jpg');
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={documentTitle} />
-    {description && <meta property="og:description" content={description} />}
+    {metaDescription && <meta property="og:description" content={metaDescription} />}
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={share} />
     <meta property="og:image:width" content="1200" />

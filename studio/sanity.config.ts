@@ -26,7 +26,8 @@ export default defineConfig({
       resolve,
       previewUrl: {
         initial: process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:4321',
-        previewMode: {enable: '/api/draft-mode/enable'},
+        /* the site is trailingSlash: 'always', so the route is too */
+        previewMode: {enable: '/api/draft-mode/enable/'},
       },
     }),
     visionTool(),

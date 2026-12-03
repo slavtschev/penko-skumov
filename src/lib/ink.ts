@@ -1,3 +1,4 @@
+import { stegaClean } from '@sanity/client/stega';
 import metrics from './satoshi-metrics.json';
 
 /**
@@ -80,6 +81,18 @@ export function capTop(name: StyleName): number {
   return baseline(name) - (m.capHeight / m.unitsPerEm) * size;
 }
 
+/**
+ * Strip Content Source Map encoding before measuring.
+ *
+ * In draft mode every string from Sanity carries invisible characters
+ * that tell the Presentation tool which field it came from. They are
+ * appended, so inkRight -- which measures the LAST character of a string
+ * -- would otherwise take the side bearing of an invisible glyph and put
+ * every right-aligned line and every underline in the wrong place. A
+ * no-op on the published build, where there is no encoding.
+ */
+const clean = (text: string): string => stegaClean(text) ?? '';
+
 /** [left side bearing, right side bearing] in font units. */
 const bearing = (char: string, weight: 400 | 500): [number, number] => {
   const table: Record<string, number[]> = weightMetrics(weight).bearings;
@@ -97,7 +110,7 @@ const bearing = (char: string, weight: 400 | 500): [number, number] => {
  */
 export function inkLeft(text: string, name: StyleName): number {
   const style = styles[name];
-  const source = style.caps ? text.toUpperCase() : text;
+  const source = style.caps ? clean(text).toUpperCase() : clean(text);
   const first = source.trimStart()[0];
   if (!first) return 0;
   const upem = weightMetrics(style.weight).unitsPerEm;
@@ -111,7 +124,7 @@ export function inkLeft(text: string, name: StyleName): number {
  */
 export function inkRight(text: string, name: StyleName): number {
   const style = styles[name];
-  const source = style.caps ? text.toUpperCase() : text;
+  const source = style.caps ? clean(text).toUpperCase() : clean(text);
   const trimmed = source.trimEnd();
   const last = trimmed[trimmed.length - 1];
   if (!last) return 0;

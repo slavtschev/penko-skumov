@@ -1,5 +1,6 @@
 ---
 import { getContact, getFrames, getSeries } from '../lib/content';
+import { draftOptions } from '../lib/preview';
 import Frame from '../components/Frame.astro';
 import Page from '../layouts/Page.astro';
 import { inkLeft } from '../lib/ink';
@@ -8,10 +9,11 @@ import { inkLeft } from '../lib/ink';
    sentence and rows in 9-12. The slideshow through the eight prints is
    step 7; this shows the first print, still. */
 
-const contactEntry = await getContact();
+const draft = draftOptions(Astro.cookies);
+const contactEntry = await getContact(draft);
 const contact = contactEntry!.data;
-const seriesEntries = await getSeries();
-const frames = await getFrames();
+const seriesEntries = await getSeries(draft);
+const frames = await getFrames(draft);
 
 /* A print names its own photograph. It used to name a series and take
    that series' cover, which showed the same picture for all four of the

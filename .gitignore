@@ -3,3 +3,6 @@ dist
 .astro
 shots
 source
+
+# Local Netlify folder
+.netlify
