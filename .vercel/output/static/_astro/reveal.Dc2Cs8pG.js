@@ -1,1 +1,0 @@
-function e(e=document){for(let t of e.querySelectorAll(`.frame`)){if(t.classList.contains(`in`))continue;let e=t.querySelector(`img`);e&&(e.complete&&e.naturalWidth>0?t.classList.add(`cut`,`in`):e.decode().then(()=>t.classList.add(`in`)).catch(()=>t.classList.add(`in`)))}}export{e as t};
