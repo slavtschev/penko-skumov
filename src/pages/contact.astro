@@ -4,6 +4,7 @@ import { draftOptions } from '../lib/preview';
 import Frame from '../components/Frame.astro';
 import Page from '../layouts/Page.astro';
 import { inkLeft } from '../lib/ink';
+import { plain } from '../lib/plain';
 
 /* D4-Contact: a framed print on a wall in columns 1-8, and the title,
    sentence and rows in 9-12. The slideshow through the eight prints is
@@ -36,18 +37,25 @@ const prints = contact.prints.map((print, i) => {
 
 const first = prints[0];
 
+/* The visible value keeps its editing metadata, so an editor can click
+   it in the Studio's preview; the href must not, or the dialler and the
+   mail client are handed 1,200 invisible characters. */
 const rows = [
-  { label: 'Email', value: contact.email, href: contact.email ? `mailto:${contact.email}` : null },
+  {
+    label: 'Email',
+    value: contact.email,
+    href: contact.email ? `mailto:${plain(contact.email)}` : null,
+  },
   {
     label: 'Instagram',
     value: contact.instagram ? `@${contact.instagram.replace(/\/$/, '').split('/').pop()}` : null,
-    href: contact.instagram,
+    href: plain(contact.instagram),
   },
-  { label: 'Facebook', value: 'Penko Skumov', href: contact.facebook },
+  { label: 'Facebook', value: 'Penko Skumov', href: plain(contact.facebook) },
   {
     label: 'Phone',
     value: contact.phoneDisplay,
-    href: contact.phone ? `tel:${contact.phone}` : null,
+    href: contact.phone ? `tel:${plain(contact.phone)}` : null,
   },
 ].filter((r) => r.value && r.href);
 
@@ -68,7 +76,7 @@ const sentenceInk = contact.sentence ? inkLeft(contact.sentence, 'text') : 0;
                 data-slide={i}
                 data-portrait={print.portrait ? '' : undefined}
                 hidden>
-                <a class="fr" href={print.href} aria-label={`${print.caption}, ${print.title}`}>
+                <a class="fr" href={print.href} aria-label={plain(`${print.caption}, ${print.title}`)}>
                   <span class="mat">
                     <span class="ph">
                       <Frame

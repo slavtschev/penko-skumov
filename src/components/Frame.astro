@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import { sizesFor, widthsFor } from '../lib/grid';
 import { photograph } from '../lib/photographs';
+import { plain } from '../lib/plain';
 
 interface Props {
   /** file name inside source/images, as the content collections hold it */
@@ -73,7 +74,7 @@ if (!src) {
          and rejecting it there throws mid-render */}
       widths={widthsFor(src.width)}
       sizes={sizesFor(span, spans)}
-      alt={alt ?? ''}
+      alt={plain(alt) ?? ''}
       width={width}
       height={height}
       loading={priority ? 'eager' : 'lazy'}
