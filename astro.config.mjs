@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import netlify from '@astrojs/netlify';
+import vercel from '@astrojs/vercel';
 
 import { prune } from './scripts/prune-assets.mjs';
 import { preview } from './scripts/preview.mjs';
@@ -8,7 +8,9 @@ import { redirects } from './scripts/write-redirects.mjs';
 import { siteFiles } from './scripts/write-site-files.mjs';
 
 /*
- * One repository, two deployments.
+ * One repository, two deployments: the live site, built to files and
+ * served by Netlify, and the preview site, rendered per request on
+ * Vercel so the Studio's Presentation tool can show unpublished work.
  *
  * Without PREVIEW the build is what it has always been: every page
  * prerendered to a file, no server, no adapter. With PREVIEW=true -- set
@@ -25,7 +27,12 @@ export default defineConfig({
   site: (process.env.SITE_URL ?? process.env.URL ?? 'http://localhost:4321').replace(/\/$/, ''),
   // Clean URLs: /, /projects/, /about/, /contact/
   output: isPreview ? 'server' : 'static',
-  ...(isPreview ? { adapter: netlify() } : {}),
+  /* The preview deployment runs on Vercel, the live site on Netlify.
+     imageService: true hands the photographs to Vercel's optimiser;
+     without it Astro serves them from its own /_image endpoint, which
+     under trailingSlash "always" is emitted as /_image/ while the route
+     is /_image, and every photograph 404s. */
+  ...(isPreview ? { adapter: vercel({ imageService: true }) } : {}),
   trailingSlash: 'always',
   build: { format: 'directory' },
   devToolbar: { enabled: false },

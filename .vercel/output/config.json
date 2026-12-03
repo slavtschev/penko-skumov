@@ -1,0 +1,94 @@
+{
+	"version": 3,
+	"routes": [
+		{
+			"src": "^/\\.well-known(?:/.*)?$"
+		},
+		{
+			"src": "^/((?:[^/]+/)*[^/\\.]+)$",
+			"headers": {
+				"Location": "/$1/"
+			},
+			"status": 308
+		},
+		{
+			"src": "^/((?:[^/]+/)*[^/]+\\.\\w+)/$",
+			"headers": {
+				"Location": "/$1"
+			},
+			"status": 308
+		},
+		{
+			"src": "^/_astro(?:/(.*))$",
+			"headers": {
+				"cache-control": "public, max-age=31536000, immutable"
+			},
+			"continue": true
+		},
+		{
+			"handle": "filesystem"
+		},
+		{
+			"src": "^/_server-islands/([^/]+?)/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/_image/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/404/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/about/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/draft-mode/disable/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/draft-mode/enable/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/contact/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/projects/([^/]+?)/([^/]+?)/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/projects/([^/]+?)/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/projects/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/.*$",
+			"dest": "_render"
+		}
+	],
+	"images": {
+		"sizes": [
+			640,
+			750,
+			828,
+			1080,
+			1200,
+			1920,
+			2048,
+			3840
+		],
+		"domains": [],
+		"remotePatterns": []
+	}
+}
